@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Storage</title>
+
+    <script>
+        /**
+         * Se activa cada vez que escribe en un input (onkeyup).
+         */
+        function guardar(){
+            // 1. Referenciamos el formulario por su ID
+            const form = document.getElementById('formulario');
+            
+            // 2. Extraemos los datos del formulario y los convertimos en un objeto { nombre: '...', apellido: '...' }
+            const data = Object.fromEntries(new FormData(form));
+
+            // 3. Guardamos en LocalStorage. 
+            // NOTA: localStorage solo guarda texto (strings), por eso usamos JSON.stringify para convertir el objeto.
+            localStorage.setItem('datos', JSON.stringify(data));
+
+        }
+
+        /**
+         * FUNCIÓN: cargar
+         * Se ejecuta al cargar la página para recuperar lo que se guardó anteriormente.
+         */
+        function cargar(){
+            // 1. Verificamos si existe la llave 'datos' en LocalStorage. Si no existe, salimos de la función.
+            if(!localStorage.getItem('datos')) return;
+            
+            // 2. Obtenemos el texto guardado
+            const json = localStorage.getItem('datos');
+            
+            // 3. Convertimos ese texto a  objeto
+            const datos = JSON.parse(json);
+
+            // 4. Recorremos el objeto (iteramos sobre sus llaves: nombre, apellido)
+            for(const id in datos){
+                // Buscamos el elemento HTML que tenga el mismo ID que la propiedad del objeto
+                let input = document.getElementById(id);
+                
+                // Si el elemento existe, le asignamos el valor recuperado
+                if(input) {
+                    input.value = datos[id];
+                }
+            }
+        }
+    </script>
+</head>
+<body>
+    <h2>Formulario</h2>
+    
+    <!-- El ID "formulario" es clave para que FormData funcione en la función guardar() -->
+    <form action="" id="formulario">
+        <label for="nombre">Nombre</label>
+        <!-- onkeyup="guardar()": guarda los datos automáticamente cada vez que se suelta una tecla -->
+        <input type="text" name="nombre" id="nombre" onkeyup="guardar()">
+
+        <label for="apellido">Apellido</label>
+        <input type="text" name="apellido" id="apellido" onkeyup="guardar()">
+    </form>
+
+    <script>
+        // Invocamos la función cargar() inmediatamente al abrir la página para rellenar los campos
+        cargar();
+    </script>
+</body>
+</html>
